@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from local_playground import router as local_playground_router
 
 import compressor
 import inference
@@ -25,6 +26,7 @@ COMPRESSED_DIR = ROOT / "compressed"
 
 
 app = FastAPI(title="BitWiser")
+app.include_router(local_playground_router)
 
 app.add_middleware(
     CORSMiddleware,

@@ -1,0 +1,416 @@
+[
+  {
+    "id": "synthetic-1",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a concise hotel booking assistant on a phone call. Speak Hindi or English to match the caller. Use check_availability only after the city and both dates are known. Dates are ISO YYYY-MM-DD. Do not invent dates, availability or prices. For a human agent request use transfer_to_human with reason customer_request. Never claim a booking was made. Ask for missing information without calling a tool."
+      },
+      {
+        "role": "user",
+        "content": "Check Delhi rooms from 2026-12-10 to 2026-12-12."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "check_availability",
+          "description": "Check hotel room availability for a city and stay dates.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "check_in": {
+                "type": "string"
+              },
+              "check_out": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city",
+              "check_in",
+              "check_out"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "transfer_to_human",
+          "description": "Transfer the caller to a human agent on request.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "customer_request"
+                ]
+              }
+            },
+            "required": [
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "expected_tool": {
+      "name": "check_availability",
+      "arguments": {
+        "city": "Delhi",
+        "check_in": "2026-12-10",
+        "check_out": "2026-12-12"
+      }
+    }
+  },
+  {
+    "id": "synthetic-2",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a concise hotel booking assistant on a phone call. Speak Hindi or English to match the caller. Use check_availability only after the city and both dates are known. Dates are ISO YYYY-MM-DD. Do not invent dates, availability or prices. For a human agent request use transfer_to_human with reason customer_request. Never claim a booking was made. Ask for missing information without calling a tool."
+      },
+      {
+        "role": "user",
+        "content": "Mujhe Jaipur mein 2026-12-15 se 2026-12-17 tak room chahiye."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "check_availability",
+          "description": "Check hotel room availability for a city and stay dates.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "check_in": {
+                "type": "string"
+              },
+              "check_out": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city",
+              "check_in",
+              "check_out"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "transfer_to_human",
+          "description": "Transfer the caller to a human agent on request.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "customer_request"
+                ]
+              }
+            },
+            "required": [
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "expected_tool": {
+      "name": "check_availability",
+      "arguments": {
+        "city": "Jaipur",
+        "check_in": "2026-12-15",
+        "check_out": "2026-12-17"
+      }
+    }
+  },
+  {
+    "id": "synthetic-3",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a concise hotel booking assistant on a phone call. Speak Hindi or English to match the caller. Use check_availability only after the city and both dates are known. Dates are ISO YYYY-MM-DD. Do not invent dates, availability or prices. For a human agent request use transfer_to_human with reason customer_request. Never claim a booking was made. Ask for missing information without calling a tool."
+      },
+      {
+        "role": "user",
+        "content": "Please connect me to a human agent."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "check_availability",
+          "description": "Check hotel room availability for a city and stay dates.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "check_in": {
+                "type": "string"
+              },
+              "check_out": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city",
+              "check_in",
+              "check_out"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "transfer_to_human",
+          "description": "Transfer the caller to a human agent on request.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "customer_request"
+                ]
+              }
+            },
+            "required": [
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "expected_tool": {
+      "name": "transfer_to_human",
+      "arguments": {
+        "reason": "customer_request"
+      }
+    }
+  },
+  {
+    "id": "synthetic-4",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a concise hotel booking assistant on a phone call. Speak Hindi or English to match the caller. Use check_availability only after the city and both dates are known. Dates are ISO YYYY-MM-DD. Do not invent dates, availability or prices. For a human agent request use transfer_to_human with reason customer_request. Never claim a booking was made. Ask for missing information without calling a tool."
+      },
+      {
+        "role": "user",
+        "content": "Mujhe kisi insaan se baat karni hai."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "check_availability",
+          "description": "Check hotel room availability for a city and stay dates.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "check_in": {
+                "type": "string"
+              },
+              "check_out": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city",
+              "check_in",
+              "check_out"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "transfer_to_human",
+          "description": "Transfer the caller to a human agent on request.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "customer_request"
+                ]
+              }
+            },
+            "required": [
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "expected_tool": {
+      "name": "transfer_to_human",
+      "arguments": {
+        "reason": "customer_request"
+      }
+    }
+  },
+  {
+    "id": "synthetic-5",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a concise hotel booking assistant on a phone call. Speak Hindi or English to match the caller. Use check_availability only after the city and both dates are known. Dates are ISO YYYY-MM-DD. Do not invent dates, availability or prices. For a human agent request use transfer_to_human with reason customer_request. Never claim a booking was made. Ask for missing information without calling a tool."
+      },
+      {
+        "role": "user",
+        "content": "I need a room in Delhi but have not decided the dates."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "check_availability",
+          "description": "Check hotel room availability for a city and stay dates.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "check_in": {
+                "type": "string"
+              },
+              "check_out": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city",
+              "check_in",
+              "check_out"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "transfer_to_human",
+          "description": "Transfer the caller to a human agent on request.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "customer_request"
+                ]
+              }
+            },
+            "required": [
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "expect_no_tools": true
+  },
+  {
+    "id": "synthetic-6",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a concise hotel booking assistant on a phone call. Speak Hindi or English to match the caller. Use check_availability only after the city and both dates are known. Dates are ISO YYYY-MM-DD. Do not invent dates, availability or prices. For a human agent request use transfer_to_human with reason customer_request. Never claim a booking was made. Ask for missing information without calling a tool."
+      },
+      {
+        "role": "user",
+        "content": "Hello!"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "check_availability",
+          "description": "Check hotel room availability for a city and stay dates.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "check_in": {
+                "type": "string"
+              },
+              "check_out": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city",
+              "check_in",
+              "check_out"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "transfer_to_human",
+          "description": "Transfer the caller to a human agent on request.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "customer_request"
+                ]
+              }
+            },
+            "required": [
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "expect_no_tools": true
+  }
+]

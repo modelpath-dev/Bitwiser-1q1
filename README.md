@@ -148,3 +148,22 @@ The idea that large language models can be aggressively compressed down to rough
 That paper introduces **BitNet b1.58**, a Transformer variant whose weights are constrained to the ternary set {-1, 0, +1} (≈1.58 bits/weight) and still matches full-precision baselines on perplexity and downstream tasks while dramatically reducing memory, bandwidth, and energy. BitWiser is a practical, post-hoc analogue: instead of training a model in 1.58-bit form, it takes any already-trained GGUF and uses llama.cpp's **IQ1_S** (≈1.56 bits/weight, importance-matrix guided) quantization to hit a similar regime on a laptop. Quality is not preserved as well as in BitNet b1.58 — that's the price of compressing after the fact rather than training natively — but the speed and RAM wins translate directly.
 
 Credit for the underlying inference and quantization tooling goes to [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) and its contributors, particularly the authors of the IQ-quant family (Kawrakow et al.).
+
+## Persistent voice-agent pilot
+
+For client-observed TTFT and structured tool calls, see
+[the Qwen3.5-4B stage pilot](docs/qwen-stage-pilot.md). `serve.py` keeps the model
+resident using llama-server and its native tool-aware chat template;
+`benchmark.py` measures streamed TTFT separately from completed tool calls.
+The pilot is experimental; no sub-200 ms result has been established.
+
+For the local 4-bit / 1-bit comparison UI, follow
+[the local setup guide](docs/local-pilot.md). After preparing both artifacts,
+run `./start-local.command` and open http://127.0.0.1:8000. You can edit prompts,
+inspect tool calls, and compare sequential runs with prompt caching enabled or
+disabled. Tools are displayed only and never executed.
+
+Initial Apple M5 smoke tests passed the Q4 tool checks, but IQ1 produced invalid
+or empty answers and failed every required tool call. Neither these synthetic
+tests nor compression alone establish production suitability. Cloud rollout is
+deferred until local evaluation is complete.
