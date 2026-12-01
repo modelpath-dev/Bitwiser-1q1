@@ -156,3 +156,14 @@ For client-observed TTFT and structured tool calls, see
 resident using llama-server and its native tool-aware chat template;
 `benchmark.py` measures streamed TTFT separately from completed tool calls.
 The pilot is experimental; no sub-200 ms result has been established.
+
+For the local 4-bit / 1-bit comparison UI, follow
+[the local setup guide](docs/local-pilot.md). After preparing both artifacts,
+run `./start-local.command` and open http://127.0.0.1:8000. You can edit prompts,
+inspect tool calls, and compare sequential runs with prompt caching enabled or
+disabled. Tools are displayed only and never executed.
+
+Initial Apple M5 smoke tests passed the Q4 tool checks, but IQ1 produced invalid
+or empty answers and failed every required tool call. Neither these synthetic
+tests nor compression alone establish production suitability. Cloud rollout is
+deferred until local evaluation is complete.

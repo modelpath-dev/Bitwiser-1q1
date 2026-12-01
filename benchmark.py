@@ -14,7 +14,7 @@ import time
 from urllib.request import Request, urlopen
 
 
-def consume_sse(lines, started, clock=time.perf_counter):
+def consume_sse(lines, started, clock=time.perf_counter, on_delta=None):
     first_content = first_tool = tool_complete = None
     content, calls, usage, timings = '', {}, {}, {}
     finish = None
@@ -48,6 +48,8 @@ def consume_sse(lines, started, clock=time.perf_counter):
                 current = calls.setdefault(call.get('index', 0), {'name': '', 'arguments': ''})
                 current['name'] += fn.get('name', '')
                 current['arguments'] += fn.get('arguments', '')
+            if on_delta is not None:
+                on_delta(delta)
             if choice.get('finish_reason'):
                 finish = choice['finish_reason']
                 if calls:

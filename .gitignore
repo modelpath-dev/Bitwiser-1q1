@@ -17,3 +17,7 @@ compressed/
 # Notes (not for repo)
 implementation.md
 implementation.txt
+
+.local-pilot/
+
+web/*.tsbuildinfo

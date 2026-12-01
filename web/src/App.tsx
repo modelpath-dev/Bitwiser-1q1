@@ -5,8 +5,10 @@ import { ShrinkPanel, type CompressedArtifact } from "./components/ShrinkPanel";
 import { VitalsCards } from "./components/VitalsCards";
 import { DownloadCard } from "./components/DownloadCard";
 import { Playground } from "./components/Playground";
+import { LocalPilot } from "./components/LocalPilot";
 
 export default function App() {
+  const [view, setView] = useState<"pilot" | "compress">("pilot");
   const [models, setModels] = useState<Model[]>([]);
   const [system, setSystem] = useState<SystemInfo | null>(null);
   const [selected, setSelected] = useState<Model | null>(null);
@@ -40,7 +42,13 @@ export default function App() {
     <div className="mx-auto min-h-full max-w-6xl px-6 py-12 lg:px-10 lg:py-16">
       <Header system={system} />
 
-      <main className="mt-12 space-y-10">
+      <nav className="mt-8 flex gap-3">
+        <button className={view === "pilot" ? "btn-primary" : "btn-ghost"} onClick={() => setView("pilot")}>Local 4-bit / 1-bit test</button>
+        <button className={view === "compress" ? "btn-primary" : "btn-ghost"} onClick={() => setView("compress")}>Compress models</button>
+      </nav>
+      <main className="mt-8 space-y-10">
+        {view === "pilot" ? <LocalPilot /> : <>
+
         <Section
           eyebrow="Step 00"
           title="Pick a model"
@@ -69,6 +77,7 @@ export default function App() {
             <Playground key={`play:${selected.name}`} model={selected} artifact={artifact} />
           </>
         )}
+        </>}
       </main>
 
       <footer className="mt-16 flex items-center justify-between border-t border-white/5 pt-6 text-xs text-[--color-ink-400]">

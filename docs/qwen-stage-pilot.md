@@ -100,7 +100,8 @@ replace production DeepSeek.
 AWS permitted the launch dry run. Actual Mumbai launches returned
 `InsufficientInstanceCapacity` for G6.2xlarge in 1a/1b, G5.2xlarge in 1a/1b,
 G6e.xlarge in 1a/1b, and G6.xlarge in 1b. Temporary security groups were removed;
-no GPU was launched. There are no Qwen inference/TTFT measurements yet.
+no GPU was launched. Local Apple M5 measurements are now documented in [local-pilot.md](local-pilot.md);
+there are still no AWS inference/TTFT measurements.
 The planned temporary host has a four-hour automatic stop timer; stopped disks
 still incur storage charges and should be removed after the pilot.
 
