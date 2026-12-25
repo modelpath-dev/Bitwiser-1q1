@@ -200,11 +200,20 @@ def scan_local(roots: list[Path]) -> list[Model]:
         if not root.exists():
             continue
         for path in root.rglob("*.gguf"):
-            real = str(path.resolve())
-            if real in seen:
+            try:
+                if not path.is_file():
+                    continue
+                real = str(path.resolve())
+                if real in seen:
+                    continue
+                with path.open("rb") as f:
+                    if f.read(4) != GGUF_MAGIC:
+                        continue
+                model = _build_model(path.name, "gguf", path)
+            except OSError:
                 continue
             seen.add(real)
-            out.append(_build_model(path.name, "gguf", path))
+            out.append(model)
     return out
 
 
