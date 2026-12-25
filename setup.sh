@@ -94,7 +94,7 @@ echo "$CONFIG" > "$STAMP"
 
 echo "==> Building (Release, $JOBS jobs)"
 cmake --build "$BUILD" --config Release -j "$JOBS" \
-  --target llama-quantize llama-imatrix llama-completion
+  --target llama-quantize llama-imatrix llama-completion llama-server
 
 echo "==> Installing Python deps into .venv"
 python3 -m venv "$ROOT/.venv"
@@ -103,4 +103,4 @@ python3 -m venv "$ROOT/.venv"
 
 echo
 echo "Done ($BACKEND). Binaries:"
-ls "$BUILD/bin" | grep -E '^(llama-quantize|llama-imatrix|llama-completion)$' || true
+ls "$BUILD/bin" | grep -E '^(llama-quantize|llama-imatrix|llama-completion|llama-server)$' || true

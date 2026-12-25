@@ -1,0 +1,18 @@
+name: Python unit tests (no GPU)
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -v
+      - run: python -m py_compile serve.py benchmark.py local_pilot.py local_playground.py server.py
+      - run: bash -n setup.sh start-local.command stop-local.command
