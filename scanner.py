@@ -192,6 +192,16 @@ def _scan_ollama_root(root: Path) -> list[Model]:
     return out
 
 
+def _is_gguf_file(path: Path) -> bool:
+    try:
+        if not path.is_file():
+            return False
+        with path.open("rb") as f:
+            return f.read(4) == GGUF_MAGIC
+    except OSError:
+        return False
+
+
 def scan_local(roots: list[Path]) -> list[Model]:
     out: list[Model] = []
     seen: set[str] = set()
@@ -200,6 +210,8 @@ def scan_local(roots: list[Path]) -> list[Model]:
         if not root.exists():
             continue
         for path in root.rglob("*.gguf"):
+            if not _is_gguf_file(path):
+                continue
             real = str(path.resolve())
             if real in seen:
                 continue

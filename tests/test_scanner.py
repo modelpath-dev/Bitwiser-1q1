@@ -42,5 +42,18 @@ class ReadGgufMetadataTest(unittest.TestCase):
         self.assertEqual(self.quant_for(40), "Q1_0")
 
 
+class ScanLocalTest(unittest.TestCase):
+    def test_skips_folders_and_plain_files_named_gguf(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "archive.gguf").mkdir()
+            (root / "notes.gguf").write_text("plain text")
+            self.assertEqual(scanner.scan_local([root]), [])
+
+            write_gguf(root / "model.gguf", 15)
+            models = scanner.scan_local([root])
+            self.assertEqual([m.name for m in models], ["model.gguf"])
+
+
 if __name__ == "__main__":
     unittest.main()
