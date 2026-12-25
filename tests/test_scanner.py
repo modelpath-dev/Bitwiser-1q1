@@ -42,5 +42,56 @@ class ReadGgufMetadataTest(unittest.TestCase):
         self.assertEqual(self.quant_for(40), "Q1_0")
 
 
+class ScanLocalTest(unittest.TestCase):
+    def test_only_regular_gguf_files_are_discovered(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "archive.gguf").mkdir()
+            (root / "notes.gguf").write_text("plain text")
+            write_gguf(root / "model.gguf", 15)
+            (root / "bare.gguf").write_bytes(struct.pack("<4sIQQ", b"GGUF", 3, 0, 0))
+
+            models = {m.name: m for m in scanner.scan_local([root])}
+            self.assertEqual(set(models), {"model.gguf", "bare.gguf"})
+            self.assertEqual(models["model.gguf"].quant, "Q4_K_M")
+            self.assertIsNone(models["bare.gguf"].quant)
+
+    def test_keeps_scanning_past_broken_symlinks(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "broken.gguf").symlink_to(root / "missing.gguf")
+            write_gguf(root / "model.gguf", 15)
+            self.assertEqual([m.name for m in scanner.scan_local([root])], ["model.gguf"])
+
+    def test_keeps_scanning_past_unreadable_models(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            unreadable = root / "unreadable.gguf"
+            write_gguf(unreadable, 15)
+            write_gguf(root / "model.gguf", 15)
+            unreadable.chmod(0)
+            try:
+                try:
+                    with unreadable.open("rb"):
+                        self.skipTest("File permissions do not prevent reading in this environment")
+                except PermissionError:
+                    pass
+                self.assertEqual([m.name for m in scanner.scan_local([root])], ["model.gguf"])
+            finally:
+                unreadable.chmod(0o600)
+
+    def test_deduplicates_resolved_paths(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            nested = root / "nested"
+            nested.mkdir()
+            model = nested / "model.gguf"
+            write_gguf(model, 15)
+            (root / "alias.gguf").symlink_to(model)
+            models = scanner.scan_local([root, nested, root])
+            self.assertEqual(len(models), 1)
+            self.assertEqual(Path(models[0].path).resolve(), model.resolve())
+
+
 if __name__ == "__main__":
     unittest.main()

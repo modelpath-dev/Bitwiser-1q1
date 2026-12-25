@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://github.com/modelpath-dev/Bitwiser-1q1/discussions
+    about: Get help with setup or discuss an idea before opening a PR.
+  - name: Report a security problem privately
+    url: https://github.com/modelpath-dev/Bitwiser-1q1/security/advisories/new
+    about: Send sensitive security reports directly to the maintainers.
