@@ -6,21 +6,21 @@ type Props = { artifact: CompressedArtifact | null };
 export function VitalsCards({ artifact }: Props) {
   const saved = artifact ? Math.max(artifact.inputBytes - artifact.outputBytes, 0) : 0;
   const reduction = artifact ? ratioPct(artifact.inputBytes, artifact.outputBytes) : "—";
-  const speedup = artifact
+  const sizeRatio = artifact
     ? `${(artifact.inputBytes / Math.max(artifact.outputBytes, 1)).toFixed(1)}×`
     : "—";
 
   const cards = [
     {
-      label: "RAM saved",
+      label: "Disk space saved",
       value: artifact ? humanizeBytes(saved) : "—",
       sub: artifact ? `${reduction} smaller on disk` : "compress a model to populate",
       tone: "accent" as const,
     },
     {
-      label: "Bandwidth speedup",
-      value: speedup,
-      sub: "decode is memory-bandwidth bound",
+      label: "File size ratio",
+      value: sizeRatio,
+      sub: "Input / output file size",
       tone: "cyan" as const,
     },
     {
