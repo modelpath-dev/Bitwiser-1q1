@@ -1,0 +1,30 @@
+name: Bug report
+description: Reproduce a problem with setup, discovery, compression or the playground.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic prompts and tiny fixtures. Omit model weights, local paths, private prompts and raw scanner output.
+        [Report security concerns privately](https://github.com/modelpath-dev/Bitwiser-1q1/security/advisories/new).
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce this?
+      description: Which model family and input quantization did you try? For a build issue, include the backend, OS, compiler and Node version.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: Share a short, sanitized error or output if it helps.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the operating system, Python version and commit or branch.
+    validations:
+      required: true
