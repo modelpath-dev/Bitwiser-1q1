@@ -1,6 +1,8 @@
 # BitWiser
 
-One-click 1-bit (IQ1_S) compressor for any local LLM on Apple Silicon or Linux. FastAPI backend, React frontend, llama.cpp under the hood (Metal on macOS, CUDA or CPU on Linux).
+Compress a local GGUF or Ollama model to IQ1_S with llama.cpp, then compare its responses and decode speed with the original. The FastAPI backend and React playground run on Apple Silicon or Linux with CUDA or CPU.
+
+[Find a starter issue](https://github.com/modelpath-dev/Bitwiser-1q1/issues?q=is%3Aissue%20is%3Aopen%20no%3Aassignee%20label%3A%22good%20first%20issue%22) or [run the Python tests](CONTRIBUTING.md) without downloading weights or building llama.cpp.
 
 ## Screenshots
 
