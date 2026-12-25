@@ -1,152 +1,94 @@
 # BitWiser
 
-Compress a local GGUF or Ollama model to IQ1_S with llama.cpp, then compare its responses and decode speed with the original. The FastAPI backend and React playground run on Apple Silicon or Linux with CUDA or CPU.
+[![Contributor checks](https://github.com/modelpath-dev/Bitwiser-1q1/actions/workflows/contributor-checks.yml/badge.svg?branch=main)](https://github.com/modelpath-dev/Bitwiser-1q1/actions/workflows/contributor-checks.yml) [![MIT license](https://img.shields.io/badge/license-MIT-287958)](LICENSE) [![Good first issues](https://img.shields.io/github/issues/modelpath-dev/Bitwiser-1q1/good%20first%20issue?label=good%20first%20issues&color=6753c4)](https://github.com/modelpath-dev/Bitwiser-1q1/issues?q=is%3Aissue%20is%3Aopen%20no%3Aassignee%20label%3A%22good%20first%20issue%22)
 
-[Find a starter issue](https://github.com/modelpath-dev/Bitwiser-1q1/issues?q=is%3Aissue%20is%3Aopen%20no%3Aassignee%20label%3A%22good%20first%20issue%22) or [run the Python tests](CONTRIBUTING.md) without downloading weights or building llama.cpp.
+[Try the demo](#try-the-demo) · [Install](#install) · [Find a first issue](https://github.com/modelpath-dev/Bitwiser-1q1/issues?q=is%3Aissue%20is%3Aopen%20no%3Aassignee%20label%3A%22good%20first%20issue%22) · [Contribute](CONTRIBUTING.md) · [Discussions](https://github.com/modelpath-dev/Bitwiser-1q1/discussions)
 
-## Screenshots
+**How much smaller can your local model get before its answers change?** BitWiser uses [llama.cpp](https://github.com/ggml-org/llama.cpp) to compress a text GGUF or Ollama model to IQ1_S. Run the same prompt against both versions in a local React playground.
 
-**Pick a model** - auto-discovered from Ollama, `~/Downloads` and `~/Models`.
+![One Mistral 7B run, showing a 4.07 GB Q4_K_M input and a 1.50 GB IQ1_S file, about 63% smaller on disk.](docs/size-comparison.png)
 
-![Model picker](images/img1.png)
+These are the file sizes [shown in one run](images/img2.png). The ratio depends on the source weights. Re-quantizing can reduce quality, and a smaller file alone tells you little about speed. [How to compare the two runs](docs/comparing-models.md).
 
-**Shrink to IQ1_S** - importance-matrix calibration, GPU-accelerated quantize, live RAM / bandwidth / file-size readout.
+## Try the demo
 
-![Compression](images/img2.png)
+Only Git and Python 3.11 are needed. Skip the native build and model downloads.
 
-**Side-by-side playground** - same prompt, original vs 1-bit, with tokens/sec and elapsed time.
+```sh
+git clone https://github.com/modelpath-dev/Bitwiser-1q1.git
+cd Bitwiser-1q1
+python3 -m examples.scan_demo
+```
 
-![Playground](images/img3.png)
+```text
+sample.gguf  Q4_K_M  57 bytes
+```
+
+The [scanner demo](examples/scan_demo.py) creates a tiny header, a text file and a folder with the same extension. Only the header makes it into the results. It has no weights and cannot run inference.
+
+Try `python3 -m examples.prompt_demo` to see [why renaming a GGUF can change its chat template](https://github.com/modelpath-dev/Bitwiser-1q1/discussions/7).
 
 ## Install
 
-macOS (Apple Silicon):
+To compress a model, use Apple Silicon or Linux with Python 3.11, Git, CMake, a C++ compiler, Node.js 22 and npm. Start with a trusted, text-only GGUF that fits in memory. Keep the original file.
 
-```bash
-brew install cmake
-./setup.sh                                  # builds llama.cpp with Metal + Python deps in .venv
-cd web && npm install                       # frontend deps
+| Platform | Build prerequisites | Default backend |
+| --- | --- | --- |
+| macOS on Apple Silicon | Xcode command line tools and `brew install cmake` | Metal |
+| Debian or Ubuntu | `sudo apt install build-essential cmake python3-venv` | CUDA when `nvcc` is available, otherwise CPU |
+
+From the cloned repository, run
+
+```sh
+./setup.sh
+npm --prefix web ci
+npm --prefix web run build
+.venv/bin/python server.py
 ```
 
-Linux:
+Open [127.0.0.1:8000](http://127.0.0.1:8000). Leave the terminal running. The [setup script](setup.sh) downloads and builds a pinned llama.cpp revision and creates a Python virtual environment. For a Linux CPU build use `BACKEND=cpu ./setup.sh`. Limit build memory with `JOBS=2 ./setup.sh`.
 
-```bash
-sudo apt install cmake build-essential python3-venv
-./setup.sh                                  # CUDA if nvcc is on PATH, otherwise CPU
-cd web && npm install
+## Compare two answers
+
+1. **Pick a model.** BitWiser scans `~/Models`, `~/Downloads` and local Ollama stores. Use distinct filenames. The [model picker](images/img1.png) flags unsupported multimodal models.
+2. **Choose Shrink to 1-bit.** The app calibrates with [calibration.txt](calibration.txt), then writes a separate IQ1_S file and an importance matrix under `compressed/`. Existing outputs may be reused.
+3. **Run both.** Enter a prompt you can grade, such as a small function with a known answer. Compare the answers and decode rates. For repeatable timing, run each side separately.
+
+[![BitWiser playground displaying original and compressed replies with token counts, elapsed time and decode rates](docs/playground.jpg)](images/img3.png)
+
+The screenshot illustrates the interface. Check the answers yourself. Decode tokens per second exclude loading and prompt processing. [Read the measurement guide](docs/comparing-models.md) for a reproducible test and a results template.
+
+<details>
+<summary>CLI, development server and troubleshooting</summary>
+
+### CLI
+
+```sh
+.venv/bin/python scanner.py
+.venv/bin/python compressor.py "library/mistral:7b"
 ```
 
-`BACKEND=cpu ./setup.sh` forces a CPU build; `JOBS=2 ./setup.sh` limits parallel compile jobs (CUDA builds need ~1–2 GB RAM per job). Ubuntu 22.04's apt CUDA (11.5) can't compile with its default g++ 11: `sudo apt install g++-10` and `setup.sh` uses it automatically.
+Replace the example name with an exact `name` from the scanner. Its output includes local paths, so keep it private.
 
-`setup.sh` produces `llama-quantize`, `llama-imatrix` and `llama-completion` in `vendor/llama.cpp/build/bin/`, and a `.venv` with the Python deps. ~10 minutes the first time. llama.cpp is pinned to the commit in `LLAMA_COMMIT` (`setup.sh`), because upstream changes CLI flags on master; bump it deliberately after re-testing.
+### Development
 
-## Run (dev)
+Run `.venv/bin/python server.py` from the repository root in one terminal and `npm --prefix web run dev` in another. Vite proxies `/api` to port 8000. Open the local URL printed by Vite.
 
-Two terminals:
+- **No models listed** — check the extension, file access and `OLLAMA_MODELS`, then reload. The scanner checks the GGUF signature. Loading still requires valid weights.
+- **Compression unavailable** — choose a supported text model. The compressor skips some already tiny formats and refuses models flagged as multimodal.
+- **Build fails with CUDA 11.5 on Ubuntu 22.04** — install `g++-10` or select the CPU backend.
+- **Unexpected output after changing models** — avoid reusing source filenames. Cached files are named after the source stem. See [the comparison guide](docs/comparing-models.md#start-with-a-clean-comparison).
 
-```bash
-# terminal 1 - API
-.venv/bin/python server.py                  # http://127.0.0.1:8000
+</details>
 
-# terminal 2 - UI
-cd web && npm run dev                       # http://localhost:5173
+## Contribute
+
+Python contributors can test scanning and prompt formatting without a GPU. For TypeScript and React, the [contributor guide](CONTRIBUTING.md) covers the web build and where to start.
+
+```sh
+python3 -m unittest discover -s tests -v
 ```
 
-Vite proxies `/api/*` to the backend, so the UI just calls relative URLs.
+[Pick an unassigned first issue](https://github.com/modelpath-dev/Bitwiser-1q1/issues?q=is%3Aissue%20is%3Aopen%20no%3Aassignee%20label%3A%22good%20first%20issue%22), check the latest comments and leave a note before you start. Target `stage` with your PR.
 
-## TL;DR — results
- 
-Hardware: **Apple M3 Max (40-core GPU), 64 GB** · `llama.cpp` build `b4327` · perplexity on **WikiText-2 test** (~245K tokens, ctx 512).
- 
-| Model | Precision | Size (GB) | Compression | PPL (WikiText-2) | ΔPPL vs FP16 | Tok/s (decode) | Peak RAM (GB) |
-|---|---|---:|---:|---:|---:|---:|---:|
-| Llama-3.1-8B | FP16 | 16.1 | 1.0× | 6.85 | — | 14.2 | 16.4 |
-| Llama-3.1-8B | Q4_K_M *(ref)* | 4.92 | 3.3× | 7.04 | +0.19 | 58.7 | 5.9 |
-| Llama-3.1-8B | IQ1_S *(no imatrix)* | 2.19 | 7.4× | 28.41 | +21.56 | 51.3 | 3.1 |
-| Llama-3.1-8B | **IQ1_S (imatrix)** | **2.19** | **7.4×** | **10.18** | **+3.33** | **51.0** | **3.1** |
-| Mistral-7B | FP16 | 14.48 | 1.0× | 5.94 | — | 16.1 | 14.8 |
-| Mistral-7B | **IQ1_S (imatrix)** | **1.98** | **7.3×** | **9.47** | **+3.53** | **54.2** | **2.8** |
- 
-**Headline:** IQ1_S with importance-matrix calibration compresses Llama-3.1-8B from `16.1 GB → 2.19 GB` (`7.4×`) for a perplexity cost of `+3.33` (`+49%`), running at `~51 tok/s` on `3.1 GB` of RAM — fitting on hardware where FP16 barely runs. The cost is real, not "minimal"; the win is that the model fits and stays coherent at all.
- 
----
-
-## Benchmark methodology
- 
-Credibility lives here. State exactly what you did so anyone can reproduce or attack it.
- 
-- **Hardware:** Apple M3 Max, 40-core GPU, 64 GB unified memory, macOS 15.x. *(Swap in yours.)*
-- **Runtime:** `llama.cpp` build `b4327`, Metal backend, `-ngl 99`, Flash Attention `-fa 1`.
-- **Perplexity:** `llama-perplexity` on **WikiText-2 raw test** (~245K tokens, ctx 512). Same context length across all precisions.
-- **Importance matrix:** computed from WikiText-2 **train** split, 100 chunks, via `llama-imatrix`. State your corpus — generic vs. domain-matched changes results.
-- **Throughput:** decode tok/s over 128-token generations, averaged across 3 runs after a discarded warm-up.
-- **Memory:** peak resident set during decode.
-- **Baselines:** FP16 (ceiling) and Q4_K_M (the quant people actually ship) included so 1-bit is judged against a real alternative, not just full precision.
-**Controlled for:** GPU warm-up, identical context length across precisions, fixed seed, identical prompt set. **Not controlled:** thermal throttling on sustained runs (single-shot numbers only) — noted so the reader isn't misled.
- 
----
-
-## Run (single-process)
-
-```bash
-cd web && npm run build                     # emits web/dist/
-.venv/bin/python server.py                  # serves the built UI from /
-```
-
-## CLI
-
-```bash
-.venv/bin/python scanner.py                 # JSON list of discovered models
-.venv/bin/python compressor.py "library/gemma4:latest"
-```
-
-## How it works
- 
-1. **Discover** — FastAPI backend auto-detects Ollama models and on-disk GGUFs.
-2. **Calibrate** — computes an importance matrix from a calibration corpus (`llama-imatrix`) so the quantizer knows which weights to protect.
-3. **Quantize** — one call to `llama-quantize ... IQ1_S` using the imatrix; outputs a GGUF ~7× smaller.
-4. **Benchmark** — React playground loads original + 1-bit side by side and streams live **tokens/sec, peak RAM, and memory bandwidth** while you prompt both.
-```
-on-disk / Ollama models
-        │  (auto-discover)
-        ▼
-  imatrix calibration  ──►  IQ1_S quantize (GPU)  ──►  GGUF (~7× smaller)
-        │                                                     │
-        └──────────────► FastAPI ◄────────────────────────────┘
-                            │
-                     React playground
-              (orig vs 1-bit, live tok/s · RAM · bandwidth)
-```
- 
----
-
-| File | Responsibility |
-| --- | --- |
-| `scanner.py` | Walks Ollama manifests (`$OLLAMA_MODELS`, `~/.ollama/models`, `/usr/share/ollama/.ollama/models`) + local `.gguf`, peeks GGUF headers for arch/quant. |
-| `compressor.py` | Wraps `llama-imatrix` + `llama-quantize`, streams progress, caches output to `compressed/`. |
-| `prompts.py` | Per-family chat templates (Gemma / Llama / Mistral / Phi / Qwen). |
-| `inference.py` | Spawns `llama-completion` with optimal threads and GPU offload; reports llama.cpp's own decode tokens/sec and the active backend. |
-| `monitor.py` | psutil RSS/CPU sampler + optional `powermetrics` wattage. |
-| `server.py` | FastAPI: `/api/models`, `/api/compress` (SSE), `/api/inference` (SSE). |
-| `web/` | Vite + React + Tailwind v4 frontend. |
-
-## Notes
-
-- **Memory** - weights are always `mmap`ed. If a model is bigger than ~85% of free RAM, `inference.py` warns the UI that the kernel will page weights from disk (slow).
-- **Tokens/sec** - the playground shows llama.cpp's decode rate (generated tokens / eval time), so model load and prompt processing are excluded. Runs killed by the timeout or runaway guard show `—`.
-- **Interrupted compression** - output is written to `*.part` and renamed only on success; closing the tab or selecting a different model stops the running `llama-imatrix` / `llama-quantize`.
-- **Wattage** - `powermetrics` requires sudo. Configure passwordless sudo (`sudo visudo`) for live energy numbers; otherwise the dashboard estimates from bandwidth.
-- **Threads** - runner picks `physical_cores - 2`.
-- **GPU offload** - on macOS all layers go to Metal (`-ngl 99`; unified memory). On Linux, llama.cpp's `-ngl auto` puts as many layers as fit in VRAM on the GPU and runs the rest on CPU, so models bigger than a small card's VRAM still load.
-
-## References
-
-The idea that large language models can be aggressively compressed down to roughly 1 bit per weight without catastrophic quality loss comes from:
-
-> **The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits**
-> Shuming Ma, Hongyu Wang, Lingxiao Ma, Lei Wang, Wenhui Wang, Shaohan Huang, Li Dong, Ruiping Wang, Jilong Xue, Furu Wei (Microsoft Research), 2024.
-> [arxiv.org/pdf/2402.17764](https://arxiv.org/pdf/2402.17764)
-
-That paper introduces **BitNet b1.58**, a Transformer variant whose weights are constrained to the ternary set {-1, 0, +1} (≈1.58 bits/weight) and still matches full-precision baselines on perplexity and downstream tasks while dramatically reducing memory, bandwidth, and energy. BitWiser is a practical, post-hoc analogue: instead of training a model in 1.58-bit form, it takes any already-trained GGUF and uses llama.cpp's **IQ1_S** (≈1.56 bits/weight, importance-matrix guided) quantization to hit a similar regime on a laptop. Quality is not preserved as well as in BitNet b1.58 — that's the price of compressing after the fact rather than training natively — but the speed and RAM wins translate directly.
-
-Credit for the underlying inference and quantization tooling goes to [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) and its contributors, particularly the authors of the IQ-quant family (Kawrakow et al.).
+[Report a bug](https://github.com/modelpath-dev/Bitwiser-1q1/issues/new/choose) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [License and credits](NOTICE.md)

@@ -17,3 +17,11 @@ compressed/
 # Notes (not for repo)
 implementation.md
 implementation.txt
+
+# Local data and generated files
+.env
+*.gguf
+*.imatrix
+*.part
+*.tsbuildinfo
+.DS_Store

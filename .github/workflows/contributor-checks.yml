@@ -29,3 +29,13 @@ jobs:
       - run: python -m compileall -q *.py tests
       - run: bash -n setup.sh
       - run: python -m unittest discover -s tests -v
+      - run: python -S -m examples.scan_demo
+      - run: python -S -m examples.prompt_demo
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+        working-directory: web
+      - run: npm run build
+        working-directory: web
