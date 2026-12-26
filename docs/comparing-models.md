@@ -31,7 +31,7 @@ A correct answer parses as JSON, contains exactly those two keys, and assigns `-
 | Correct answers / attempts | | |
 | Timeouts or errors | | |
 
-Compute disk reduction as `100 × (1 − output bytes / input bytes)`. The example in the [compression screenshot](../images/img2.png) displays 4.07 GB and 1.50 GB, about 63% smaller. The UI divides by powers of 1024. Its “RAM saved” and “Bandwidth speedup” labels are derived from file sizes. Measure memory and speed independently.
+Compute disk reduction as `100 × (1 − output bytes / input bytes)`. The example in the [compression screenshot](../images/img2.png) displays 4.07 GB and 1.50 GB, about 63% smaller. The UI divides by powers of 1024. The current “Disk space saved” card reports the byte difference and percentage reduction; “File size ratio” is input bytes divided by output bytes. These file-size figures do not measure runtime memory or decode speed. Measure memory and speed independently.
 
 The [inference runner](../inference.py) reads decode timing from llama.cpp. Report missing measurements separately. A prompt trial says little about other tasks, and timing varies by backend and machine.
 

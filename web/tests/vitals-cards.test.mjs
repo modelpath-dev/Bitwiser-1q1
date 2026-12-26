@@ -1,0 +1,43 @@
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
+
+let server;
+let VitalsCards;
+
+before(async () => {
+  // Render the shipped TSX component without a web server or inference backend.
+  server = await createServer({
+    root: fileURLToPath(new URL('../', import.meta.url)),
+    configFile: false,
+    appType: 'custom',
+    server: { middlewareMode: true, watch: null, hmr: false },
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  ({ VitalsCards } = await server.ssrLoadModule('/src/components/VitalsCards.tsx'));
+});
+
+after(async () => { await server?.close(); });
+
+function cardText(artifact) {
+  return renderToStaticMarkup(createElement(VitalsCards, { artifact }))
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const gib = 1024 ** 3;
+
+test('compressed artifact reports file sizes, not measured RAM or speed', () => {
+  assert.equal(cardText({ inputBytes: 4 * gib, outputBytes: 2 * gib,
+    outputPath: 'sample.gguf', ratio: 0.5, quant: 'IQ1_S' }),
+  'Disk space saved 2.00 GB 50.0% smaller on disk File size ratio 2.0× Input / output file size New file 2.00 GB IQ1_S');
+});
+
+test('empty state keeps placeholders without a performance claim', () => {
+  assert.equal(cardText(null),
+    'Disk space saved — compress a model to populate File size ratio — Input / output file size New file — IQ1_S');
+});
