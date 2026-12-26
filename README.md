@@ -1,6 +1,6 @@
 # BitWiser
 
-[![Contributor checks](https://github.com/modelpath-dev/Bitwiser-1q1/actions/workflows/contributor-checks.yml/badge.svg?branch=main)](https://github.com/modelpath-dev/Bitwiser-1q1/actions/workflows/contributor-checks.yml) [![MIT license](https://img.shields.io/badge/license-MIT-287958)](LICENSE) [![Good first issues](https://img.shields.io/github/issues/modelpath-dev/Bitwiser-1q1/good%20first%20issue?label=good%20first%20issues&color=6753c4)](https://github.com/modelpath-dev/Bitwiser-1q1/issues?q=is%3Aissue%20is%3Aopen%20no%3Aassignee%20label%3A%22good%20first%20issue%22)
+[![Contributor checks](https://github.com/modelpath-dev/Bitwiser-1q1/actions/workflows/contributor-checks.yml/badge.svg?branch=main)](https://github.com/modelpath-dev/Bitwiser-1q1/actions/workflows/contributor-checks.yml) [![MIT license](https://img.shields.io/badge/license-MIT-287958)](LICENSE) [![Good first issues](https://img.shields.io/github/issues/modelpath-dev/Bitwiser-1q1/good%20first%20issue?label=good%20first%20issues&color=6753c4)](https://github.com/modelpath-dev/Bitwiser-1q1/issues?q=is%3Aissue%20is%3Aopen%20no%3Aassignee%20label%3A%22good%20first%20issue%22) [![GitHub stars for BitWiser](https://img.shields.io/github/stars/modelpath-dev/Bitwiser-1q1?style=social)](https://github.com/modelpath-dev/Bitwiser-1q1)
 
 [Try the demo](#try-the-demo) · [Install](#install) · [Find a first issue](https://github.com/modelpath-dev/Bitwiser-1q1/issues?q=is%3Aissue%20is%3Aopen%20no%3Aassignee%20label%3A%22good%20first%20issue%22) · [Contribute](CONTRIBUTING.md) · [Discussions](https://github.com/modelpath-dev/Bitwiser-1q1/discussions)
 
@@ -27,6 +27,8 @@ sample.gguf  Q4_K_M  57 bytes
 The [scanner demo](examples/scan_demo.py) creates a tiny header, a text file and a folder with the same extension. Only the header makes it into the results. It has no weights and cannot run inference.
 
 Try `python3 -m examples.prompt_demo` to see [why renaming a GGUF can change its chat template](https://github.com/modelpath-dev/Bitwiser-1q1/discussions/7).
+
+> ⭐ **Found this project useful?** [Star BitWiser on GitHub](https://github.com/modelpath-dev/Bitwiser-1q1) to help more developers discover it.
 
 ## Install
 
