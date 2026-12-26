@@ -16,9 +16,12 @@ export function ratioPct(input: number, output: number): string {
 }
 
 export function inferFamily(model: { family: string | null; architecture: string | null; name: string }): string {
-  const haystack = `${model.architecture ?? ""} ${model.family ?? ""} ${model.name}`.toLowerCase();
-  for (const f of ["gemma", "llama", "mistral", "phi", "qwen"]) {
-    if (haystack.includes(f)) return f;
-  }
-  return "model";
+  // Mistral models can report "llama" as their GGUF architecture.
+  const families = ["gemma", "llama", "mistral", "phi", "qwen"];
+  const name = model.name.toLowerCase();
+  const byName = families.find((family) => name.includes(family));
+  if (byName) return byName;
+
+  const metadata = `${model.architecture ?? ""} ${model.family ?? ""}`.toLowerCase();
+  return families.find((family) => metadata.includes(family)) ?? "model";
 }
