@@ -1,6 +1,8 @@
 """Universal prompt template handler — Gemma / Llama / Mistral / Phi / Qwen."""
 from __future__ import annotations
 
+from copy import deepcopy
+
 # Each entry maps a family-name pattern to a (system, user, assistant) wrapper.
 # The wrapper is applied as: system_pre + system + system_post + user_pre + user + user_post + assistant_pre
 
@@ -59,7 +61,7 @@ def get_prompt_template(model_name: str, architecture: str | None = None) -> dic
     family = _family_for(model_name)
     if family == "default":
         family = _family_for(architecture or "")
-    return _TEMPLATES.get(family, _DEFAULT)
+    return deepcopy(_TEMPLATES.get(family, _DEFAULT))
 
 
 def format_prompt(model_name: str, architecture: str | None, user_prompt: str) -> tuple[str, list[str]]:
