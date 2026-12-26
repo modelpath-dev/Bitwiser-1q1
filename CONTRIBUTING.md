@@ -4,6 +4,8 @@
 
 You can run the Python tests on a CPU with only Python 3.11. You won't need llama.cpp, a GPU or model weights.
 
+If you’ve found BitWiser useful, you can also [star the repository](https://github.com/modelpath-dev/Bitwiser-1q1) to help others find it.
+
 ## Pick a task
 
 Read the issue and the most recent comments. Leave a short note describing what you plan to check. If someone already has a fix in progress, offer a test case or pick another issue.
