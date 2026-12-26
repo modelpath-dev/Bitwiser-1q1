@@ -161,6 +161,13 @@ def scan_ollama() -> list[Model]:
     return out
 
 
+def _is_gguf(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    with path.open("rb") as f:
+        return f.read(len(GGUF_MAGIC)) == GGUF_MAGIC
+
+
 def _scan_ollama_root(root: Path) -> list[Model]:
     out: list[Model] = []
     manifests_root = root / "manifests"
@@ -180,15 +187,17 @@ def _scan_ollama_root(root: Path) -> list[Model]:
                 continue
             digest = layer.get("digest", "").replace(":", "-")
             blob = blobs_root / digest
-            if not blob.exists():
-                continue
             # name = registry/owner/repo:tag
             rel = manifest_path.relative_to(manifests_root)
             parts = rel.parts
             tag = parts[-1]
             repo = "/".join(parts[1:-1]) if len(parts) > 2 else parts[-2]
             name = f"{repo}:{tag}"
-            out.append(_build_model(name, "ollama", blob))
+            try:
+                if _is_gguf(blob):
+                    out.append(_build_model(name, "ollama", blob))
+            except OSError:
+                continue
     return out
 
 
@@ -201,14 +210,11 @@ def scan_local(roots: list[Path]) -> list[Model]:
             continue
         for path in root.rglob("*.gguf"):
             try:
-                if not path.is_file():
+                if not _is_gguf(path):
                     continue
                 real = str(path.resolve())
                 if real in seen:
                     continue
-                with path.open("rb") as f:
-                    if f.read(4) != GGUF_MAGIC:
-                        continue
                 model = _build_model(path.name, "gguf", path)
             except OSError:
                 continue
