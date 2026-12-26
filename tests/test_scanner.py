@@ -1,3 +1,4 @@
+import json
 import struct
 import tempfile
 import unittest
@@ -40,6 +41,27 @@ class ReadGgufMetadataTest(unittest.TestCase):
     def test_ternary_and_one_bit_types_are_recognised(self):
         self.assertEqual(self.quant_for(36), "TQ1_0")
         self.assertEqual(self.quant_for(40), "Q1_0")
+
+
+class ScanOllamaTest(unittest.TestCase):
+    def test_only_regular_gguf_blobs_are_discovered(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            manifests = root / "manifests/registry/library/demo"
+            manifests.mkdir(parents=True)
+            blobs = root / "blobs"
+            blobs.mkdir()
+            for tag in ("notes", "folder", "missing", "latest"):
+                layer = {"mediaType": scanner.OLLAMA_MEDIA_MODEL, "digest": f"sha256:{tag}"}
+                (manifests / tag).write_text(json.dumps({"layers": [layer]}))
+            (blobs / "sha256-notes").write_text("plain text")
+            (blobs / "sha256-folder").mkdir()
+            write_gguf(blobs / "sha256-latest", 15)
+
+            models = scanner._scan_ollama_root(root)
+            self.assertEqual([m.name for m in models], ["library/demo:latest"])
+            self.assertEqual(models[0].architecture, "llama")
+            self.assertEqual(models[0].quant, "Q4_K_M")
 
 
 class ScanLocalTest(unittest.TestCase):
