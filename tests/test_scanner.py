@@ -57,6 +57,7 @@ class ScanOllamaTest(unittest.TestCase):
             (blobs / "sha256-notes").write_text("plain text")
             (blobs / "sha256-folder").mkdir()
             write_gguf(blobs / "sha256-latest", 15)
+            (root / "manifests/old-tag").write_bytes((manifests / "missing").read_bytes())
 
             models = scanner._scan_ollama_root(root)
             self.assertEqual([m.name for m in models], ["library/demo:latest"])

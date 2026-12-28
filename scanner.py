@@ -178,6 +178,9 @@ def _scan_ollama_root(root: Path) -> list[Model]:
     for manifest_path in manifests_root.rglob("*"):
         if not manifest_path.is_file():
             continue
+        parts = manifest_path.relative_to(manifests_root).parts
+        if len(parts) < 2:
+            continue
         try:
             data = json.loads(manifest_path.read_text())
         except (OSError, ValueError):
@@ -188,8 +191,6 @@ def _scan_ollama_root(root: Path) -> list[Model]:
             digest = layer.get("digest", "").replace(":", "-")
             blob = blobs_root / digest
             # name = registry/owner/repo:tag
-            rel = manifest_path.relative_to(manifests_root)
-            parts = rel.parts
             tag = parts[-1]
             repo = "/".join(parts[1:-1]) if len(parts) > 2 else parts[-2]
             name = f"{repo}:{tag}"
