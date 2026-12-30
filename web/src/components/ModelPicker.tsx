@@ -31,6 +31,7 @@ export function ModelPicker({ models, selected, onSelect }: Props) {
           <li key={m.name}>
             <button
               type="button"
+              aria-current={isSelected ? "true" : undefined}
               onClick={() => onSelect(m)}
               className={`group relative w-full overflow-hidden rounded-2xl border p-4 text-left transition-all duration-200 ${
                 isSelected
