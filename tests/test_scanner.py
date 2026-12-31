@@ -64,6 +64,37 @@ class ScanOllamaTest(unittest.TestCase):
             self.assertEqual(models[0].architecture, "llama")
             self.assertEqual(models[0].quant, "Q4_K_M")
 
+    def test_keeps_scanning_past_malformed_manifests_and_layers(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            manifests = root / "manifests/registry/library/demo"
+            manifests.mkdir(parents=True)
+            blobs = root / "blobs"
+            blobs.mkdir()
+            write_gguf(blobs / "sha256-latest", 15)
+            model = {"mediaType": scanner.OLLAMA_MEDIA_MODEL, "digest": "sha256:latest"}
+
+            malformed_manifests = [
+                None, [], "bad", 1, False, {}, {"layers": []},
+                {"layers": None}, {"layers": {}}, {"layers": "bad"},
+                {"layers": 1}, {"layers": False},
+            ]
+            for i, manifest in enumerate(malformed_manifests):
+                (manifests / f"bad-{i}").write_text(json.dumps(manifest))
+
+            malformed_layers = [None, [], "bad", 1, False]
+            malformed_layers.extend(
+                {"mediaType": scanner.OLLAMA_MEDIA_MODEL, "digest": digest}
+                for digest in (None, [], {}, 1, False)
+            )
+            malformed_layers.append({"mediaType": scanner.OLLAMA_MEDIA_MODEL})
+            malformed_layers.append({"mediaType": "not-a-model", "digest": "sha256:latest"})
+            (manifests / "latest").write_text(json.dumps({"layers": malformed_layers + [model]}))
+
+            models = scanner._scan_ollama_root(root)
+            self.assertEqual([m.name for m in models], ["library/demo:latest"])
+            self.assertEqual(models[0].quant, "Q4_K_M")
+
 
 class ScanLocalTest(unittest.TestCase):
     def test_only_regular_gguf_files_are_discovered(self):
