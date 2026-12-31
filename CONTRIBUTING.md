@@ -34,18 +34,19 @@ If you already have a clone, check `git remote -v` and reuse your existing upstr
 | --- | --- | --- |
 | File discovery and GGUF metadata | [scanner.py](scanner.py) | [Scanner tests](tests/test_scanner.py) |
 | Chat templates | [prompts.py](prompts.py) | [Prompt tests](tests/test_prompts.py) |
-| Model picker | [ModelPicker.tsx](web/src/components/ModelPicker.tsx) | [Formatting helpers](web/src/lib/format.ts) and the web build |
+| Model picker | [ModelPicker.tsx](web/src/components/ModelPicker.tsx) | [Formatting helpers](web/src/lib/format.ts), web tests, and the web build |
 | Compression and decoding | [compressor.py](compressor.py) and [inference.py](inference.py) | [Measurement guide](docs/comparing-models.md) |
 | API events | [server.py](server.py) | [Web client](web/src/lib/api.ts) |
 
-For UI changes, use Node.js 22 and npm from the repository root.
+For UI changes, use Node.js 22.18 or newer and npm from the repository root. The format tests import TypeScript directly.
 
 ```sh
 npm --prefix web ci
+npm --prefix web test
 npm --prefix web run build
 ```
 
-The build checks TypeScript and creates the production assets. For manual testing, follow the [local app setup](README.md#install). If you change setup, run `bash -n setup.sh`. Describe the backend you actually tested.
+The tests check the formatting helpers and rendered file-size comparisons. The build checks TypeScript and creates the production assets. No model files, inference service, or GPU are needed. For manual testing, follow the [local app setup](README.md#install). If you change setup, run `bash -n setup.sh`. Describe the backend you actually tested.
 
 ## Open your pull request
 
