@@ -12,7 +12,7 @@ export function humanizeBytes(n: number): string {
 
 export function ratioPct(input: number, output: number): string {
   if (!input) return "—";
-  return `${((1 - output / input) * 100).toFixed(1)}%`;
+  return `${((Math.abs(output - input) / input) * 100).toFixed(1)}%`;
 }
 
 export function inferFamily(model: { family: string | null; architecture: string | null; name: string }): string {
