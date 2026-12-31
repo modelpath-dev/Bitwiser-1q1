@@ -185,11 +185,18 @@ def _scan_ollama_root(root: Path) -> list[Model]:
             data = json.loads(manifest_path.read_text())
         except (OSError, ValueError):
             continue
-        for layer in data.get("layers", []):
-            if layer.get("mediaType") != OLLAMA_MEDIA_MODEL:
+        if not isinstance(data, dict):
+            continue
+        layers = data.get("layers")
+        if not isinstance(layers, list):
+            continue
+        for layer in layers:
+            if not isinstance(layer, dict) or layer.get("mediaType") != OLLAMA_MEDIA_MODEL:
                 continue
-            digest = layer.get("digest", "").replace(":", "-")
-            blob = blobs_root / digest
+            digest = layer.get("digest")
+            if not isinstance(digest, str):
+                continue
+            blob = blobs_root / digest.replace(":", "-")
             # name = registry/owner/repo:tag
             tag = parts[-1]
             repo = "/".join(parts[1:-1]) if len(parts) > 2 else parts[-2]
