@@ -37,6 +37,18 @@ test('compressed artifact reports file sizes, not measured RAM or speed', () => 
   'Disk space saved 2.00 GB 50.0% smaller on disk File size ratio 2.0× Input / output file size New file 2.00 GB IQ1_S');
 });
 
+test('larger output reports extra space as a percentage of the input', () => {
+  assert.equal(cardText({ inputBytes: 2 * gib, outputBytes: 3 * gib,
+    outputPath: 'sample.gguf', ratio: 1.5, quant: 'IQ1_S' }),
+  'Extra disk space 1.00 GB 50.0% larger on disk File size ratio 0.7× Input / output file size New file 3.00 GB IQ1_S');
+});
+
+test('equal sizes report no change', () => {
+  assert.equal(cardText({ inputBytes: 2 * gib, outputBytes: 2 * gib,
+    outputPath: 'sample.gguf', ratio: 1, quant: 'IQ1_S' }),
+  'Disk space change 0 B Same size on disk File size ratio 1.0× Input / output file size New file 2.00 GB IQ1_S');
+});
+
 test('empty state keeps placeholders without a performance claim', () => {
   assert.equal(cardText(null),
     'Disk space saved — compress a model to populate File size ratio — Input / output file size New file — IQ1_S');

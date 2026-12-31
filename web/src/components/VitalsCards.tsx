@@ -3,18 +3,33 @@ import type { CompressedArtifact } from "./ShrinkPanel";
 
 type Props = { artifact: CompressedArtifact | null };
 
+function diskSpaceCard(artifact: CompressedArtifact | null) {
+  if (!artifact) {
+    return { label: "Disk space saved", value: "—", sub: "compress a model to populate" };
+  }
+
+  const { inputBytes, outputBytes } = artifact;
+  const change = outputBytes - inputBytes;
+  if (change === 0) {
+    return { label: "Disk space change", value: "0 B", sub: "Same size on disk" };
+  }
+
+  const larger = change > 0;
+  return {
+    label: larger ? "Extra disk space" : "Disk space saved",
+    value: humanizeBytes(Math.abs(change)),
+    sub: `${ratioPct(inputBytes, outputBytes)} ${larger ? "larger" : "smaller"} on disk`,
+  };
+}
+
 export function VitalsCards({ artifact }: Props) {
-  const saved = artifact ? Math.max(artifact.inputBytes - artifact.outputBytes, 0) : 0;
-  const reduction = artifact ? ratioPct(artifact.inputBytes, artifact.outputBytes) : "—";
   const sizeRatio = artifact
     ? `${(artifact.inputBytes / Math.max(artifact.outputBytes, 1)).toFixed(1)}×`
     : "—";
 
   const cards = [
     {
-      label: "Disk space saved",
-      value: artifact ? humanizeBytes(saved) : "—",
-      sub: artifact ? `${reduction} smaller on disk` : "compress a model to populate",
+      ...diskSpaceCard(artifact),
       tone: "accent" as const,
     },
     {
