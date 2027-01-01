@@ -34,6 +34,27 @@ class ReadGgufMetadataTest(unittest.TestCase):
         self.assertEqual(self.quant_for(1), "F16")
         self.assertEqual(self.quant_for(15), "Q4_K_M")
 
+    def test_metadata_after_token_array(self):
+        key = b"tokenizer.ggml.tokens"
+        tokens = [b"a", "café".encode("utf-8")]
+        field = struct.pack("<Q", len(key)) + key
+        field += struct.pack("<IIQ", 9, 8, len(tokens))
+        field += b"".join(struct.pack("<Q", len(token)) + token for token in tokens)
+        metadata = [
+            field,
+            _gguf_kv_str("general.architecture", "llama"),
+            _gguf_kv_u32("general.file_type", 15),
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            header = struct.pack("<4sIQQ", b"GGUF", 3, 0, len(metadata))
+            (root / "m.gguf").write_bytes(header + b"".join(metadata))
+            models = scanner.scan_local([root])
+
+        self.assertEqual(len(models), 1)
+        self.assertEqual(models[0].architecture, "llama")
+        self.assertEqual(models[0].quant, "Q4_K_M")
+
     def test_bf16_source_is_recognised(self):
         # LLAMA_FTYPE_MOSTLY_BF16 = 32 in llama.h; HF conversions commonly ship as BF16.
         self.assertEqual(self.quant_for(32), "BF16")
