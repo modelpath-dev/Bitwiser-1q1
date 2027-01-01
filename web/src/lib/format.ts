@@ -12,7 +12,9 @@ export function humanizeBytes(n: number): string {
 
 export function ratioPct(input: number, output: number): string {
   if (!input) return "—";
-  return `${((Math.abs(output - input) / input) * 100).toFixed(1)}%`;
+  const pct = ((Math.abs(output - input) / input) * 100).toFixed(1);
+  if (output !== input && pct === "0.0") return "<0.1%";
+  return `${pct}%`;
 }
 
 const PHI_FAMILY_RE = /(?<![a-z])phi(?![a-z])/;
