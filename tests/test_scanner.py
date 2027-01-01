@@ -134,7 +134,12 @@ class ScanLocalTest(unittest.TestCase):
     def test_keeps_scanning_past_broken_symlinks(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            (root / "broken.gguf").symlink_to(root / "missing.gguf")
+            try:
+                (root / "broken.gguf").symlink_to(root / "missing.gguf")
+            except OSError as exc:
+                if getattr(exc, "winerror", None) == 1314:
+                    self.skipTest("Symlink creation requires elevated privileges on Windows (WinError 1314)")
+                raise
             write_gguf(root / "model.gguf", 15)
             self.assertEqual([m.name for m in scanner.scan_local([root])], ["model.gguf"])
 
@@ -162,7 +167,12 @@ class ScanLocalTest(unittest.TestCase):
             nested.mkdir()
             model = nested / "model.gguf"
             write_gguf(model, 15)
-            (root / "alias.gguf").symlink_to(model)
+            try:
+                (root / "alias.gguf").symlink_to(model)
+            except OSError as exc:
+                if getattr(exc, "winerror", None) == 1314:
+                    self.skipTest("Symlink creation requires elevated privileges on Windows (WinError 1314)")
+                raise
             models = scanner.scan_local([root, nested, root])
             self.assertEqual(len(models), 1)
             self.assertEqual(Path(models[0].path).resolve(), model.resolve())
