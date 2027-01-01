@@ -106,7 +106,7 @@ export function Playground({ model, artifact }: Props) {
         </div>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight">Side-by-side</h2>
         <p className="mt-1 text-sm text-[--color-ink-300]">
-          Same prompt, two models. Compare quality, throughput, and RAM.
+          Same prompt, two models. Compare answers, decode speed, token counts, and elapsed time.
         </p>
 
         <div className="mt-5 space-y-3">

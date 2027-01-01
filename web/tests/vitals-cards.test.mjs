@@ -53,3 +53,16 @@ test('empty state keeps placeholders without a performance claim', () => {
   assert.equal(cardText(null),
     'Disk space saved — compress a model to populate File size ratio — Input / output file size New file — IQ1_S');
 });
+
+test('Playground describes the measurements shown in both panels', async () => {
+  const { Playground } = await server.ssrLoadModule('/src/components/Playground.tsx');
+  const model = { name: 'local.gguf', path: 'local.gguf', quant: 'F16', architecture: 'llama' };
+  const html = renderToStaticMarkup(createElement(Playground, { model, artifact: null }));
+  const [description, original, compressed] = html.split(/>(?:Original|1-bit)</)
+    .map(part => part.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '));
+  assert.doesNotMatch(description, /\b(RAM|memory)\b/i);
+  assert.match(description, /answers.*decode speed.*token counts.*elapsed time/i);
+  for (const panel of [original, compressed]) {
+    assert.match(panel, /tokens\/s.*\btokens\b.*elapsed/);
+  }
+});
