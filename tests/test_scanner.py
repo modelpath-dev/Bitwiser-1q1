@@ -177,6 +177,17 @@ class ScanLocalTest(unittest.TestCase):
             self.assertEqual(len(models), 1)
             self.assertEqual(Path(models[0].path).resolve(), model.resolve())
 
+    def test_relative_root_gives_an_absolute_path(self):
+        with tempfile.TemporaryDirectory(dir=".") as d:
+            root = Path(d).resolve().relative_to(Path.cwd().resolve())
+            model = root / "example.gguf"
+            write_gguf(model, 15)
+            item, = scanner.scan_local([root, root.resolve()])
+            self.assertTrue(Path(item.path).is_absolute())
+            self.assertEqual(Path(item.path).resolve(), model.resolve())
+            self.assertEqual(item.name, "example.gguf")
+            self.assertEqual(item.quant, "Q4_K_M")
+
 
 if __name__ == "__main__":
     unittest.main()

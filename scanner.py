@@ -223,7 +223,8 @@ def scan_local(roots: list[Path]) -> list[Model]:
                 real = str(path.resolve())
                 if real in seen:
                     continue
-                model = _build_model(path.name, "gguf", path)
+                # absolute, as Model.path promises, but not resolved: a symlinked model keeps the name it was found by
+                model = _build_model(path.name, "gguf", Path(os.path.abspath(path)))
             except OSError:
                 continue
             seen.add(real)
