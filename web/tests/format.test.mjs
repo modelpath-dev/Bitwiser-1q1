@@ -17,3 +17,14 @@ test("generic filenames fall back to architecture or family", () => {
 test("unknown names and metadata keep the generic label", () => {
   assert.equal(inferFamily({ name: "local.gguf", family: null, architecture: "other" }), "model");
 });
+
+test("Dolphin filenames do not match the phi family", () => {
+  assert.equal(inferFamily({ name: "Dolphin.gguf", family: null, architecture: "llama" }), "llama");
+  assert.equal(inferFamily({ name: "Dolphin.gguf", family: null, architecture: null }), "model");
+});
+
+test("Phi filenames continue to match the phi family", () => {
+  for (const name of ["Phi-3.gguf", "Phi3.gguf", "microsoft/Phi-4-mini.gguf"]) {
+    assert.equal(inferFamily({ name, family: null, architecture: "llama" }), "phi");
+  }
+});

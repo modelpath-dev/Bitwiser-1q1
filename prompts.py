@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import re
+
+_PHI_FAMILY_RE = re.compile(r"(?<![a-z])phi(?![a-z])")
 
 # Each entry maps a family-name pattern to a (system, user, assistant) wrapper.
 # The wrapper is applied as: system_pre + system + system_post + user_pre + user + user_post + assistant_pre
@@ -46,7 +49,10 @@ _DEFAULT = {
 def _family_for(name_or_arch: str) -> str:
     s = (name_or_arch or "").lower()
     for family in _TEMPLATES:
-        if family in s:
+        if family == "phi":
+            if _PHI_FAMILY_RE.search(s):
+                return family
+        elif family in s:
             return family
     return "default"
 

@@ -15,13 +15,19 @@ export function ratioPct(input: number, output: number): string {
   return `${((Math.abs(output - input) / input) * 100).toFixed(1)}%`;
 }
 
+const PHI_FAMILY_RE = /(?<![a-z])phi(?![a-z])/;
+
+function matchesFamily(text: string, family: string): boolean {
+  return family === "phi" ? PHI_FAMILY_RE.test(text) : text.includes(family);
+}
+
 export function inferFamily(model: { family: string | null; architecture: string | null; name: string }): string {
   // Mistral models can report "llama" as their GGUF architecture.
   const families = ["gemma", "llama", "mistral", "phi", "qwen"];
   const name = model.name.toLowerCase();
-  const byName = families.find((family) => name.includes(family));
+  const byName = families.find((family) => matchesFamily(name, family));
   if (byName) return byName;
 
   const metadata = `${model.architecture ?? ""} ${model.family ?? ""}`.toLowerCase();
-  return families.find((family) => metadata.includes(family)) ?? "model";
+  return families.find((family) => matchesFamily(metadata, family)) ?? "model";
 }
