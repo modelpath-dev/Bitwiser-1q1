@@ -110,6 +110,27 @@ class ScanLocalTest(unittest.TestCase):
             self.assertEqual(models["model.gguf"].quant, "Q4_K_M")
             self.assertIsNone(models["bare.gguf"].quant)
 
+    def test_multimodal_flag_requires_a_whole_metadata_segment(self):
+        cases = {
+            "image.gguf": ("clip.vision.image_size", True),
+            "sound.gguf": ("clip.audio.embedding_length", True),
+            "revision.gguf": ("demo.revision.count", False),
+            "audiobook.gguf": ("demo.audiobook.count", False),
+        }
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for name, (key, _) in cases.items():
+                kvs = [_gguf_kv_u32(key, 1), _gguf_kv_u32("general.file_type", 15)]
+                header = struct.pack("<4sIQQ", b"GGUF", 3, 0, len(kvs))
+                (root / name).write_bytes(header + b"".join(kvs))
+
+            models = {m.name: m for m in scanner.scan_local([root])}
+            self.assertEqual(set(models), set(cases))
+            for name, (_, expected) in cases.items():
+                with self.subTest(name=name):
+                    self.assertIs(models[name].multimodal, expected)
+                    self.assertEqual(models[name].quant, "Q4_K_M")
+
     def test_keeps_scanning_past_broken_symlinks(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
