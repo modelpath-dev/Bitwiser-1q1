@@ -13,8 +13,11 @@ function basename(path: string): string {
 
 function friendlyName(model: Model, quant: string): string {
   // "library/mistral:7b" → "mistral_7b"
+  const name = model.source === "gguf" && model.name.toLowerCase().endsWith(".gguf")
+    ? model.name.slice(0, -5)
+    : model.name;
   return (
-    model.name.replace(/^library\//, "").replace(/[:/\\]/g, "_") +
+    name.replace(/^library\//, "").replace(/[:/\\]/g, "_") +
     "." +
     quant +
     ".gguf"
