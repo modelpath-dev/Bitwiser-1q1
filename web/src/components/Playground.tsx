@@ -110,7 +110,11 @@ export function Playground({ model, artifact }: Props) {
         </p>
 
         <div className="mt-5 space-y-3">
+          <label htmlFor="playground-prompt" className="block text-sm text-[--color-ink-300]">
+            Prompt
+          </label>
           <textarea
+            id="playground-prompt"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             rows={3}
