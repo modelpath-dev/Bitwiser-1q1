@@ -37,5 +37,7 @@ jobs:
           package-manager-cache: false
       - run: npm ci --no-audit --no-fund
         working-directory: web
+      - run: npm test
+        working-directory: web
       - run: npm run build
         working-directory: web
