@@ -114,3 +114,25 @@ for (const [source, name, expected] of [
       [expected, expected, expected]);
   });
 }
+
+test('ShrinkPanel enables only supported models and explains why others are disabled', async () => {
+  const { ShrinkPanel } = await server.ssrLoadModule('/src/components/ShrinkPanel.tsx');
+  for (const [quant, multimodal, disabled, tinyWarning] of [
+    ['F16', false, false, false],
+    ['iq1_s', false, true, true],
+    ['F16', true, true, false],
+  ]) {
+    const model = { name: 'local.gguf', path: 'local.gguf', source: 'gguf',
+      size_bytes: gib, family: null, architecture: 'llama', quant, multimodal };
+    const html = renderToStaticMarkup(createElement(ShrinkPanel, {
+      model, onCompressed: () => {},
+    }));
+    const button = [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)]
+      .find(([, , content]) => content.includes('Shrink to 1-bit'));
+    assert.ok(button, 'shrink button is rendered');
+    assert.equal(/\sdisabled(?:\s|=|$)/.test(button[1]), disabled, `${quant}, multimodal=${multimodal}`);
+    const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+    assert.equal(text.includes('This model is already '), tinyWarning);
+    assert.equal(text.includes('Multimodal model — not supported'), multimodal);
+  }
+});
