@@ -54,6 +54,14 @@ test('empty state keeps placeholders without a performance claim', () => {
     'Disk space saved — compress a model to populate File size ratio — Input / output file size New file — IQ1_S');
 });
 
+test('Playground labels the populated prompt field', async () => {
+  const { Playground } = await server.ssrLoadModule('/src/components/Playground.tsx');
+  const model = { name: 'local.gguf', path: 'local.gguf', quant: 'F16', architecture: 'llama' };
+  const html = renderToStaticMarkup(createElement(Playground, { model, artifact: null }));
+  assert.match(html, /<label\b[^>]*for="playground-prompt"[^>]*>Prompt<\/label>/);
+  assert.match(html, /<textarea\b[^>]*id="playground-prompt"[^>]*>Explain why 1-bit quantization works in one short paragraph\.<\/textarea>/);
+});
+
 test('Playground describes the measurements shown in both panels', async () => {
   const { Playground } = await server.ssrLoadModule('/src/components/Playground.tsx');
   const model = { name: 'local.gguf', path: 'local.gguf', quant: 'F16', architecture: 'llama' };
