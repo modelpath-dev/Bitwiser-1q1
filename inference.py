@@ -58,6 +58,8 @@ def compute_backend() -> str:
         )
     except (OSError, subprocess.TimeoutExpired):
         return "unknown"
+    if res.returncode != 0:
+        return "unknown"
     for line in (res.stdout + res.stderr).splitlines():
         m = _DEVICE_RE.match(line)
         if m:
