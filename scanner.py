@@ -216,7 +216,9 @@ def scan_local(roots: list[Path]) -> list[Model]:
         root = root.expanduser()
         if not root.exists():
             continue
-        for path in root.rglob("*.gguf"):
+        for path in root.rglob("*"):
+            if path.suffix.lower() != ".gguf":
+                continue
             try:
                 if not _is_gguf(path):
                     continue
