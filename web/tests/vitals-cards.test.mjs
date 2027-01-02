@@ -89,3 +89,28 @@ test('Run both is disabled until a compressed artifact is available', async () =
     outputPath: 'sample.gguf', ratio: 0.5, quant: 'IQ1_S' };
   assert.deepEqual(buttons(artifact).map(b => b.disabled), [false, false, false]);
 });
+
+for (const [source, name, expected] of [
+  ['gguf', 'demo.v2.gguf', 'demo.v2.IQ1_S.gguf'],
+  ['gguf', 'demo.GgUf', 'demo.IQ1_S.gguf'],
+  ['gguf', 'demo.gguf.backup.gguf', 'demo.gguf.backup.IQ1_S.gguf'],
+  ['gguf', 'demo.gguf.backup', 'demo.gguf.backup.IQ1_S.gguf'],
+  ['gguf', 'demo copy.gguf', 'demo copy.IQ1_S.gguf'],
+  ['ollama', 'library/mistral:7b', 'mistral_7b.IQ1_S.gguf'],
+  ['ollama', 'library/demo.gguf', 'demo.gguf.IQ1_S.gguf'],
+]) {
+  test(`DownloadCard suggests the correct filename for ${source} ${name}`, async () => {
+    const { DownloadCard } = await server.ssrLoadModule('/src/components/DownloadCard.tsx');
+    const model = { source, name };
+    const artifact = { inputBytes: 4 * gib, outputBytes: 2 * gib,
+      outputPath: '/scratch/result 1.gguf', ratio: 0.5, quant: 'IQ1_S' };
+    const html = renderToStaticMarkup(createElement(DownloadCard, { model, artifact }));
+    const visibleName = html.match(/<span class="font-mono text-base text-\[--color-ink-50\]">([^<]+)<\/span>/)?.[1];
+    const link = html.match(/<a\b[^>]*href="([^"]*)"[^>]*download="([^"]*)"/);
+    assert.ok(link, 'download link is rendered');
+    const url = new URL(link[1], 'https://example.test');
+    assert.equal(url.pathname, '/api/download/result%201.gguf');
+    assert.deepEqual([visibleName, link[2], url.searchParams.get('as_name')],
+      [expected, expected, expected]);
+  });
+}
