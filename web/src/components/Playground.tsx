@@ -135,7 +135,7 @@ export function Playground({ model, artifact }: Props) {
             <button
               onClick={runBoth}
               className="btn-primary"
-              disabled={left.running || right.running}
+              disabled={!artifact || left.running || right.running}
             >
               Run both
             </button>

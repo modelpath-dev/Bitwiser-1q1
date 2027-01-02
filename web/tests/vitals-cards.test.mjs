@@ -66,3 +66,18 @@ test('Playground describes the measurements shown in both panels', async () => {
     assert.match(panel, /tokens\/s.*\btokens\b.*elapsed/);
   }
 });
+
+test('Run both is disabled until a compressed artifact is available', async () => {
+  const { Playground } = await server.ssrLoadModule('/src/components/Playground.tsx');
+  const model = { name: 'local.gguf', path: 'local.gguf', quant: 'F16', architecture: 'llama' };
+  const buttons = (artifact) => {
+    const html = renderToStaticMarkup(createElement(Playground, { model, artifact }));
+    return [...html.matchAll(/<button([^>]*)>([^<]*)<\/button>/g)]
+      .map(([, attrs, text]) => ({ text: text.trim(), disabled: /\bdisabled\b/.test(attrs) }));
+  };
+  // Order: "Run both", Original "run", 1-bit "run".
+  assert.deepEqual(buttons(null).map(b => b.disabled), [true, false, true]);
+  const artifact = { inputBytes: 4 * gib, outputBytes: 2 * gib,
+    outputPath: 'sample.gguf', ratio: 0.5, quant: 'IQ1_S' };
+  assert.deepEqual(buttons(artifact).map(b => b.disabled), [false, false, false]);
+});
