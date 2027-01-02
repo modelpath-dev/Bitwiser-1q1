@@ -73,12 +73,12 @@ export async function* sseStream<T>(
     const { value, done } = await reader.read();
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
-    let idx;
-    // SSE event delimiter is a blank line.
-    while ((idx = buffer.indexOf("\n\n")) !== -1) {
-      const raw = buffer.slice(0, idx);
-      buffer = buffer.slice(idx + 2);
-      for (const line of raw.split("\n")) {
+    let delimiter;
+    // SSE event delimiter is a blank line, using LF or CRLF.
+    while ((delimiter = /\r?\n\r?\n/.exec(buffer)) !== null) {
+      const raw = buffer.slice(0, delimiter.index);
+      buffer = buffer.slice(delimiter.index + delimiter[0].length);
+      for (const line of raw.split(/\r?\n/)) {
         if (line.startsWith("data:")) {
           const payload = line.slice(5).trim();
           if (payload) {
