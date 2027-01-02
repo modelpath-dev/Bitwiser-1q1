@@ -214,7 +214,7 @@ function PlaygroundColumn({
           disabled={disabled || state.running}
           className="btn-ghost px-3 py-1.5 text-xs"
         >
-          {state.running ? "running..." : "run"}
+          {state.running ? `Running ${title}...` : `Run ${title}`}
         </button>
       </div>
 

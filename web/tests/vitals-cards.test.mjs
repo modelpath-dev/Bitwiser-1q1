@@ -75,6 +75,19 @@ test('Playground describes the measurements shown in both panels', async () => {
   }
 });
 
+test('Playground individual run buttons include their panel titles', async () => {
+  const { Playground } = await server.ssrLoadModule('/src/components/Playground.tsx');
+  const model = { name: 'local.gguf', path: 'local.gguf', quant: 'F16', architecture: 'llama' };
+  const artifact = { inputBytes: 4 * gib, outputBytes: 2 * gib,
+    outputPath: 'sample.gguf', ratio: 0.5, quant: 'IQ1_S' };
+  for (const compressed of [null, artifact]) {
+    const html = renderToStaticMarkup(createElement(Playground, { model, artifact: compressed }));
+    const names = [...html.matchAll(/<button\b[^>]*>([^<]*)<\/button>/g)]
+      .map(([, text]) => text.trim());
+    assert.deepEqual(names, ['Run both', 'Run Original', 'Run 1-bit']);
+  }
+});
+
 test('Run both is disabled until a compressed artifact is available', async () => {
   const { Playground } = await server.ssrLoadModule('/src/components/Playground.tsx');
   const model = { name: 'local.gguf', path: 'local.gguf', quant: 'F16', architecture: 'llama' };
@@ -83,7 +96,7 @@ test('Run both is disabled until a compressed artifact is available', async () =
     return [...html.matchAll(/<button([^>]*)>([^<]*)<\/button>/g)]
       .map(([, attrs, text]) => ({ text: text.trim(), disabled: /\bdisabled\b/.test(attrs) }));
   };
-  // Order: "Run both", Original "run", 1-bit "run".
+  // Order: "Run both", "Run Original", "Run 1-bit".
   assert.deepEqual(buttons(null).map(b => b.disabled), [true, false, true]);
   const artifact = { inputBytes: 4 * gib, outputBytes: 2 * gib,
     outputPath: 'sample.gguf', ratio: 0.5, quant: 'IQ1_S' };
